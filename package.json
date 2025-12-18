@@ -1,0 +1,28 @@
+{
+  "name": "smart-ai-backend",
+  "version": "1.0.0",
+  "description": "AI backend for Smart AI Public Complaint App using Groq API",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ai",
+    "groq",
+    "chatbot",
+    "backend",
+    "express",
+    "firebase"
+  ],
+  "author": "Aditya Sharma",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.19.2",
+    "groq-sdk": "^0.37.0"
+  }
+}

@@ -1,25 +1,46 @@
-import Groq from "groq-sdk";
+import dotenv from "dotenv";
+import axios from "axios";
 
-export async function chatWithAI(userMessage) {
-  const apiKey = process.env.GROQ_API_KEY;
+// ✅ dotenv yahin bhi load karo
+dotenv.config();
 
-  if (!apiKey) {
-    throw new Error("GROQ_API_KEY missing in environment variables");
-  }
+const API_KEY = process.env.GEMINI_API_KEY;
 
-  const groq = new Groq({ apiKey });
+if (!API_KEY) {
+  console.error("❌ ENV DEBUG:", process.env);
+  throw new Error("❌ GEMINI_API_KEY missing in .env file");
+}
 
+// ✅ working model
+const MODEL = "gemini-2.5-flash";
+
+const GEMINI_URL =
+  `https://generativelanguage.googleapis.com/v1/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+export async function generateGeminiResponse(userMessage) {
   try {
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant", // ✅ UPDATED MODEL
-      messages: [
-        { role: "user", content: userMessage }
-      ],
-    });
+    const response = await axios.post(
+      GEMINI_URL,
+      {
+        contents: [
+          {
+            parts: [{ text: userMessage }],
+          },
+        ],
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
-    return completion.choices[0].message.content;
-  } catch (err) {
-    console.error("🔥 GROQ ERROR:", err);
-    throw err;
+    return response.data.candidates[0].content.parts[0].text;
+  } catch (error) {
+    console.error(
+      "🔥 Gemini API Error:",
+      error.response?.data || error.message
+    );
+    throw new Error("Gemini API failed");
   }
 }
